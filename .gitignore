@@ -1,0 +1,11 @@
+arm/
+x86/
+outputs/
+*.bar
+*.log
+.bb10-debug/
+.bb_browser_assets/
+browser_bar_extract/
+browser-10.3.3.16-nto+armle-v7+signed/
+*.tmp
+*.bak

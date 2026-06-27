@@ -1,0 +1,179 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="user-scalable=no, width=device-width, initial-scale=1">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #f5f5f5;
+        }
+
+        #form {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        #field {
+            -webkit-appearance: none;
+            -webkit-user-select: text;
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0 10px;
+            border: 0;
+            outline: 0;
+            background: #f5f5f5;
+            color: #303030;
+            font-family: sans-serif;
+            font-size: 22px;
+            line-height: normal;
+            padding-top: 4px;
+            padding-bottom: 6px;
+        }
+    </style>
+</head>
+<body>
+    <form id="form" action="javascript:void(0)">
+        <input id="field"
+               type="text"
+               value=""
+               data-blackberry-end-selection-on-touch="on"
+               data-blackberry-text-selection-handle-position="above"
+               data-blackberry-virtual-keyboard-enter-key="go"
+               data-blackberry-virtual-keyboard-type="url"
+               autocomplete="on"
+               spellcheck="off"
+               dir="auto">
+    </form>
+    <script>
+        (function () {
+            var form = document.getElementById("form");
+            var field = document.getElementById("field");
+            var mode = (location.hash || "#address").substring(1);
+            var altDown = false;
+            var suppressSubmitUntil = 0;
+            var lastSubmitAt = 0;
+            var submitMessage = mode === "korean" ? "bbinput-korean:" : "bbinput-address:";
+            var submitScheme = mode === "korean" ? "bbinput-korean://submit/" : "bbinput-address://submit/";
+
+            if (mode === "korean") {
+                field.setAttribute("data-blackberry-virtual-keyboard-enter-key", "send");
+                field.setAttribute("data-blackberry-virtual-keyboard-type", "text");
+                field.setAttribute("autocomplete", "off");
+            }
+
+            function now() {
+                return new Date().getTime();
+            }
+
+            function markLanguageSwitch() {
+                suppressSubmitUntil = now() + 900;
+            }
+
+            function isEnter(event) {
+                var key = event.keyCode || event.which;
+                return key === 10 || key === 13;
+            }
+
+            function isAlt(event) {
+                var key = event.keyCode || event.which;
+                return key === 18;
+            }
+
+            function isLanguageSwitchEnter(event) {
+                return isEnter(event) && (event.altKey || altDown);
+            }
+
+            function submit() {
+                var current = now();
+                if (current - lastSubmitAt < 250) {
+                    return;
+                }
+
+                lastSubmitAt = current;
+                var encoded = encodeURIComponent(field.value || "");
+                if (window.navigator && navigator.cascades && navigator.cascades.postMessage) {
+                    navigator.cascades.postMessage(submitMessage + encoded);
+                } else {
+                    location.href = submitScheme + encoded;
+                }
+            }
+
+            field.addEventListener("keydown", function (event) {
+                if (isAlt(event)) {
+                    altDown = true;
+                    return;
+                }
+
+                if (isLanguageSwitchEnter(event)) {
+                    markLanguageSwitch();
+                    return;
+                }
+            }, false);
+
+            field.addEventListener("keyup", function (event) {
+                if (isLanguageSwitchEnter(event) || (isEnter(event) && now() < suppressSubmitUntil)) {
+                    markLanguageSwitch();
+                    return;
+                }
+
+                if (isEnter(event)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    submit();
+                    return;
+                }
+
+                if (isAlt(event)) {
+                    altDown = false;
+                    markLanguageSwitch();
+                }
+            }, false);
+
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                if (now() >= suppressSubmitUntil) {
+                    submit();
+                }
+            }, false);
+
+            document.addEventListener("contextmenu", function (event) {
+                event.preventDefault();
+            }, false);
+
+            window.BBInputPanel = {
+                setValue: function (value, shouldFocus, shouldSelect) {
+                    field.value = value || "";
+                    if (shouldFocus) {
+                        var applyFocus = function () {
+                            field.focus();
+                            if (shouldSelect) {
+                                field.select();
+                            }
+                        };
+
+                        applyFocus();
+                        setTimeout(applyFocus, 40);
+                        setTimeout(applyFocus, 120);
+                    }
+                },
+                submit: submit,
+                focus: function () {
+                    field.focus();
+                }
+            };
+
+        }());
+    </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="user-scalable=no, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+    <link rel="stylesheet" href="chrome.css">
+</head>
+<body data-state="collapsed">
+    <div id="collapsedBar" class="chrome-view chrome-bar" tabindex="0">
+        <div id="collapsedUrl"></div>
+    </div>
+
+    <div id="activeBar" class="chrome-view chrome-bar" tabindex="0">
+        <div id="activeShutter" aria-hidden="true"></div>
+    </div>
+
+    <div id="addressPanel" class="chrome-view">
+        <form id="addressForm" action="javascript:void(0)">
+            <div id="addressFrame" tabindex="0">
+                <div id="addressPreview"></div>
+                <input id="addressField"
+                       type="text"
+                       value=""
+                       data-blackberry-end-selection-on-touch="on"
+                       data-blackberry-text-selection-handle-position="above"
+                       data-blackberry-virtual-keyboard-enter-key="go"
+                       data-blackberry-virtual-keyboard-type="url"
+                       autocomplete="on"
+                       spellcheck="off"
+                       dir="auto">
+            </div>
+        </form>
+    </div>
+
+    <script src="browser_chrome.js"></script>
+</body>
+</html>
